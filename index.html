@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prudent Media 04 — Sistem Informasi Biodata</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRCode Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navy-primary { background-color: #132240; }
+    .navy-primary:hover { background-color: #1e335c; }
+    .text-navy { color: #132240; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div onclick="switchView('public')" class="flex items-center gap-3 cursor-pointer">
+        <div class="w-10 h-10 rounded-xl navy-primary text-white font-extrabold text-xs flex items-center justify-center tracking-tight shadow-sm">
+          PM04
+        </div>
+        <div>
+          <h1 class="font-bold text-sm text-slate-900 leading-tight">Prudent Media 04</h1>
+          <p id="header-subtitle" class="text-xs text-slate-500">Sistem Informasi Biodata</p>
+        </div>
+      </div>
+
+      <div id="header-actions" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: HALAMAN PUBLIK ==================== -->
+  <main id="view-public" class="flex-1 max-w-3xl w-full mx-auto px-4 py-8">
+    <div class="text-center max-w-xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 mb-4 shadow-sm">
+        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-slate-700"></i>
+        <span id="verified-badge-count">0 profil terverifikasi</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+        Informasi Prudent Media 04
+      </h2>
+      <p class="text-sm text-slate-500 leading-relaxed mb-6">
+        Direktori biodata anggota Prudent Media 04. Setiap profil diverifikasi admin dan memiliki QR Code unik yang langsung membuka halamannya.
+      </p>
+
+      <div class="relative mb-3">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="public-search"
+          oninput="renderPublicList()"
+          placeholder="Cari nama..."
+          class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 shadow-sm"
+        />
+      </div>
+
+      <button onclick="openAddModal('pending')" class="w-full py-2.5 px-4 navy-primary text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        Tambah Data
+      </button>
+    </div>
+
+    <div class="mb-4">
+      <h3 class="font-bold text-base text-slate-900">Daftar Profil</h3>
+      <p id="showing-count-text" class="text-xs text-slate-500">Menampilkan 0 profil</p>
+    </div>
+
+    <div id="division-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4"></div>
+
+    <div id="public-profiles-container" class="space-y-3 mb-14"></div>
+
+    <section class="pt-6 border-t border-slate-200/80">
+      <h3 class="text-center font-bold text-lg text-slate-900 mb-6">Cara kerjanya</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-xl navy-primary text-white flex items-center justify-center">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">LANGKAH 1</span>
+          </div>
+          <h4 class="font-bold text-sm text-slate-900 mb-1">Kirim biodata</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">Isi formulir Tambah Data tanpa perlu login, lengkap dengan foto profil.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-xl navy-primary text-white flex items-center justify-center">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">LANGKAH 2</span>
+          </div>
+          <h4 class="font-bold text-sm text-slate-900 mb-1">Diverifikasi admin</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">Data masuk dengan status Menunggu Persetujuan dan diperiksa oleh admin.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-xl navy-primary text-white flex items-center justify-center">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">LANGKAH 3</span>
+          </div>
+          <h4 class="font-bold text-sm text-slate-900 mb-1">Profil & QR aktif</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">Setelah disetujui, profil tampil di sini dan QR Code unik siap dipindai.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: PANEL ADMIN ==================== -->
+  <main id="view-admin" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+    <div class="mb-5">
+      <h2 class="text-2xl font-extrabold text-slate-900">Dashboard</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Periksa kiriman visitor, kelola biodata, dan terbitkan QR Code.</p>
+    </div>
+
+    <button onclick="openAddModal('approved')" class="w-full py-2.5 px-4 navy-primary text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm mb-4 transition">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      Tambah Data Manual
+    </button>
+
+    <div class="bg-slate-100 border border-slate-200 rounded-xl p-3.5 flex gap-3 items-start mb-5">
+      <i data-lucide="info" class="w-4 h-4 text-slate-500 shrink-0 mt-0.5"></i>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        <strong>Penyimpanan Lokal Aktif.</strong> Data tersimpan otomatis di browser ini. Gunakan tombol Setujui untuk menerbitkan profil dan membuat QR Code.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-5">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-8 h-8 rounded-lg navy-primary text-white flex items-center justify-center mb-3">
+          <i data-lucide="users" class="w-4 h-4"></i>
+        </div>
+        <div id="stat-total" class="text-2xl font-extrabold text-slate-900">0</div>
+        <div class="text-xs text-slate-500">Total data</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+        </div>
+        <div id="stat-approved" class="text-2xl font-extrabold text-slate-900">0</div>
+        <div class="text-xs text-slate-500">Disetujui</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+        </div>
+        <div id="stat-pending" class="text-2xl font-extrabold text-slate-900">0</div>
+        <div class="text-xs text-slate-500">Menunggu persetujuan</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mb-3">
+          <i data-lucide="x-circle" class="w-4 h-4"></i>
+        </div>
+        <div id="stat-rejected" class="text-2xl font-extrabold text-slate-900">0</div>
+        <div class="text-xs text-slate-500">Ditolak</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-3 border-b border-slate-100">
+        <button onclick="setAdminTab('pending')" id="tab-pending" class="admin-tab px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+          Menunggu <span id="badge-pending" class="px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+        <button onclick="setAdminTab('approved')" id="tab-approved" class="admin-tab px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+          Disetujui <span id="badge-approved" class="px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+        <button onclick="setAdminTab('rejected')" id="tab-rejected" class="admin-tab px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+          Ditolak <span id="badge-rejected" class="px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+        <button onclick="setAdminTab('all')" id="tab-all" class="admin-tab px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition">
+          Semua <span id="badge-all" class="px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+        </button>
+      </div>
+
+      <div class="relative mb-4">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="admin-search"
+          oninput="renderAdminList()"
+          placeholder="Cari nama, kelas, divisi, ID..."
+          class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:bg-white focus:border-slate-400"
+        />
+      </div>
+
+      <div id="admin-list-container" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: TAMBAH DATA ==================== -->
+  <div id="modal-add" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl my-8 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-add')" class="absolute right-4 top-4 text-slate-400 hover:text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="text-center mb-5">
+        <h3 class="font-bold text-lg text-slate-900">Tambah Data</h3>
+        <p id="modal-add-desc" class="text-xs text-slate-500 mt-1">
+          Isi biodatamu. Data akan diperiksa admin sebelum ditampilkan di halaman publik.
+        </p>
+      </div>
+
+      <form id="form-biodata" onsubmit="handleFormSubmit(event)" class="space-y-4">
+        <input type="hidden" id="form-status-mode" value="pending" />
+
+        <div class="flex items-center gap-4">
+          <div id="photo-preview" class="w-16 h-16 rounded-full navy-primary text-white font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden bg-cover bg-center">
+            F
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto profil <span class="text-slate-400 font-normal">(opsional)</span></label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              Pilih foto
+              <input type="file" id="input-photo" accept="image/png, image/jpeg, image/webp" onchange="handlePhotoUpload(event)" class="hidden" />
+            </label>
+            <p class="text-[11px] text-slate-400 mt-1">JPG, PNG, atau WEBP · maks. 2 MB</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama lengkap *</label>
+          <input type="text" id="input-nama" required placeholder="contoh: Alya Rahmawati Putri" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+          <input type="text" id="input-kelas" required placeholder="contoh: XII MM 1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Divisi *</label>
+          <input type="text" id="input-divisi" list="divisi-options" required placeholder="Pilih atau ketik divisi" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+          <datalist id="divisi-options">
+            <option value="Director">
+            <option value="HRD">
+            <option value="Environment">
+            <option value="Marketing">
+            <option value="Pramu Kantor">
+            <option value="Public Relation">
+            <option value="Accounting">
+            <option value="Research">
+            <option value="Creative">
+            <option value="Secretary">
+            <option value="Technology">
+            <option value="Anggota">
+          </datalist>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">NIS *</label>
+          <input type="text" id="input-nis" required placeholder="contoh: 2024001" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+          <input type="email" id="input-email" required placeholder="nama@email.com" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat *</label>
+          <textarea id="input-alamat" rows="2" required placeholder="contoh: Jl. Merdeka No. 1, Jakarta" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Motto / kutipan favorit</label>
+          <textarea id="input-motto" rows="2" placeholder="Satu kalimat yang menggambarkan dirimu" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Hobi</label>
+          <input type="text" id="input-hobi" placeholder="contoh: Fotografi" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Cita-cita</label>
+          <input type="text" id="input-citacita" placeholder="contoh: Desainer grafis" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex gap-2.5 items-start">
+          <i data-lucide="shield-check" class="w-4 h-4 text-slate-500 shrink-0 mt-0.5"></i>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            NIS, email, dan alamat akan ditampilkan di halaman profil publik (dapat dibuka lewat QR Code) setelah disetujui admin. Jangan cantumkan nomor telepon, agama, atau tanggal lahir.
+          </p>
+        </div>
+
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" required class="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-0" />
+          <span class="text-xs text-slate-600">Saya menyetujui data ini ditampilkan di halaman publik setelah diverifikasi admin.</span>
+        </label>
+
+        <div class="pt-2 space-y-2">
+          <button type="submit" class="w-full py-2.5 navy-primary text-white font-semibold text-sm rounded-xl transition">
+            Kirim data
+          </button>
+          <button type="button" onclick="closeModal('modal-add')" class="w-full py-2 text-xs font-semibold text-slate-600 hover:text-slate-900">
+            Batal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOGIN ADMIN ==================== -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl relative">
+      <button onclick="closeModal('modal-login')" class="absolute right-4 top-4 text-slate-400 hover:text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="w-10 h-10 rounded-xl navy-primary text-white flex items-center justify-center mb-4">
+        <i data-lucide="lock" class="w-5 h-5"></i>
+      </div>
+      <h3 class="font-bold text-lg text-slate-900">Login Admin</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan kata sandi admin untuk mengelola biodata dan QR Code. (Default: <code class="bg-slate-100 px-1 rounded">admin123</code>)</p>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input type="password" id="admin-password" required placeholder="Kata sandi admin..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-slate-400" />
+        <button type="submit" class="w-full py-2.5 navy-primary text-white font-semibold text-sm rounded-xl">
+          Masuk Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETAIL PROFIL & QR CODE ==================== -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl my-8 relative">
+      <button onclick="closeModal('modal-profile')" class="absolute right-4 top-4 text-slate-400 hover:text-slate-700 no-print">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="profile-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200/80 py-6 text-center text-xs text-slate-400 no-print">
+    <p>© 2026 Informasi Prudent Media 04</p>
+    <p class="mt-1">Hanya profil yang telah diverifikasi admin yang ditampilkan secara publik.</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const ADMIN_PASSWORD = "admin123";
+    const STORAGE_KEY = "pm04_biodata_records_wa_v6";
+
+    const initialRecords = [
+      {
+        id: "PM04-001",
+        nama: "Muhammad Reno Ghannouchi",
+        kelas: "XI TKJ 1",
+        divisi: "Environment",
+        nis: "0108549778",
+        email: "renoghannouchi@gmail.com",
+        alamat: "Gg. Kabel, Cipondoh",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0180.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-002",
+        nama: "Muhammad Azka Abdullah",
+        kelas: "XII DKV",
+        divisi: "Marketing",
+        nis: "1244295",
+        email: "chillzm77@gmail.com",
+        alamat: "Jln Asjum No 20 Kp Gaga RT 02 RW 09 Semanan Kalideres Jakarta Barat",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0178.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-003",
+        nama: "Muhammad Rapisya Zindan",
+        kelas: "X AKL",
+        divisi: "Pramu Kantor",
+        nis: "10264551",
+        email: "rapisyaz@gmail.com",
+        alamat: "Jln. Irigasi Kenanga Gg Mushola Annur RT 03 RW 03",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0179.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-004",
+        nama: "Muhammad Abdul Zamil",
+        kelas: "X TKJ 2",
+        divisi: "Pramu Kantor",
+        nis: "10264745",
+        email: "muhammadabdulzamil37@gmail.com",
+        alamat: "Cipondoh, Alam Indah, Jln. Nurul Yaqin IV",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261203-WA0053.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-005",
+        nama: "Mutiara",
+        kelas: "X MPLB 1",
+        divisi: "Environment",
+        nis: "10264628",
+        email: "mutiarra.arra05@gmail.com",
+        alamat: "Jl. HR Rasuna Said Sawah Dalam RT 06 RW 05",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0162.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-006",
+        nama: "Alfanura Aziza",
+        kelas: "XI AKL",
+        divisi: "Accounting",
+        nis: "0107897541",
+        email: "-",
+        alamat: "Jln Maulana Hasanudin",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0174.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-007",
+        nama: "Irfan Zaki Azizi",
+        kelas: "XI TKJ 1",
+        divisi: "Research",
+        nis: "1254515",
+        email: "irfnnzki54321@gmail.com",
+        alamat: "Cipondoh, Tangerang, Poris Pelawad Utara",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0175.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-008",
+        nama: "Windi Permata",
+        kelas: "X TKJ 1",
+        divisi: "Research",
+        nis: "10264724",
+        email: "windipermata296@gmail.com",
+        alamat: "JL. Al-Hidayah No 24",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0173.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-009",
+        nama: "Aurel Aliqhasia Ibrahim Nainggolan",
+        kelas: "X MPLB 2",
+        divisi: "Public Relation",
+        nis: "3102219040",
+        email: "aurelaliqhasianainggolan@gmail.com",
+        alamat: "Jl. Irigasi Kp Gunung Gg Hj Biun RT 003/RW 004",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0172.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-010",
+        nama: "Aulia Isti Khairani",
+        kelas: "X AKL",
+        divisi: "Research",
+        nis: "10264535",
+        email: "auliaistikhairani182011@gmail.com",
+        alamat: "Jln. Al-Furqon RT 003/RW 003 Poris Pelawad Utara, Cipondoh",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0171.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-011",
+        nama: "Muhammad Fazri Gunawan",
+        kelas: "X TKJ 1",
+        divisi: "Environment",
+        nis: "10264708",
+        email: "fazrigunawan300@gmail.com",
+        alamat: "Jln B Malang, Poris Plawad, Cipondoh, Tangerang",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0164.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-012",
+        nama: "MUHAMMAD AHSANUL AMAL",
+        kelas: "X DKV",
+        divisi: "Marketing",
+        nis: "109084375",
+        email: "ahsanul2310@gmail.com",
+        alamat: "Perumahan Buana Gardenia Blok C3 No. 41 Jl. Perkasa 1 Kec. Pinang Kota Tangerang",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0159.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-013",
+        nama: "Fairuz Sholeha Wardatul Jannah",
+        kelas: "XII MPLB",
+        divisi: "HRD",
+        nis: "1244314",
+        email: "fairysholeha2909@gmail.com",
+        alamat: "Jln KH Hasyim Ashari Gang Haji Yunus, Neroktog, Pinang",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0154.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-014",
+        nama: "Arkan Syahlevi",
+        kelas: "X TKJ 2",
+        divisi: "Technology",
+        nis: "10264728",
+        email: "arkansyahlevi4@gmail.com",
+        alamat: "Cipondoh, Kenanga",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261203-WA0052.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-015",
+        nama: "M Rasya R",
+        kelas: "X DKV",
+        divisi: "Research",
+        nis: "109243745",
+        email: "rassyy111@gmail.com",
+        alamat: "Jl. Poris Pasar Nyamuk, RT 003/010 No 88",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0167.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-016",
+        nama: "Adzra Mumtazah Ramadhani",
+        kelas: "XI MPLB",
+        divisi: "Public Relation",
+        nis: "1254445",
+        email: "Adzramumtazahr@gmail.com",
+        alamat: "Poris Jaya",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0168.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-017",
+        nama: "Syahria Maulida",
+        kelas: "XI AKL",
+        divisi: "Public Relation",
+        nis: "1254392",
+        email: "syahriamaulida19@gmail.com",
+        alamat: "Komplek PDK",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0155.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-018",
+        nama: "Khairunissa Ramadhani",
+        kelas: "X MPLB 1",
+        divisi: "Environment",
+        nis: "10264622",
+        email: "anisramdhani280@gmail.com",
+        alamat: "Jl KH Mustofa RT 004/RW 003 Gang H Saun",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0158.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-019",
+        nama: "Aisyah Alfathunnisa",
+        kelas: "XI DKV",
+        divisi: "Creative",
+        nis: "1254405",
+        email: "aisyahalfathunnisa35@gmail.com",
+        alamat: "Jln. Karya Damai 1 No. 11",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0153.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-020",
+        nama: "Jethro Johannes Pantou",
+        kelas: "XI DKV",
+        divisi: "Creative",
+        nis: "0105673873",
+        email: "jethro.pantou@gmail.com",
+        alamat: "Poris Indah, Blok H Cemara 3 No. 120/121",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0170.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-021",
+        nama: "Nafisah Nailal Husna",
+        kelas: "XII MPLB",
+        divisi: "Secretary",
+        nis: "1244322",
+        email: "nafisahnailal09.official@gmail.com",
+        alamat: "Jl. Puri Permata Blok G2 No 21",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0166.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-022",
+        nama: "Mutiara Nur Hidayah",
+        kelas: "X MPLB 2",
+        divisi: "Public Relation",
+        nis: "10264660",
+        email: "mutiaara582@gmail.com",
+        alamat: "GG. Jambu Gondrong",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0176.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-023",
+        nama: "Sofia Yasmin Az-Zahra",
+        kelas: "X AKL",
+        divisi: "Accounting",
+        nis: "10264562",
+        email: "yasminsofia549@gmail.com",
+        alamat: "Gg. Kramat Jln Khasyim Ashari Kelurahan Nerogtog",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0160.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-024",
+        nama: "Andika Fachri",
+        kelas: "X TKJ 1",
+        divisi: "Marketing",
+        nis: "10264689",
+        email: "andikafahry094@gmail.com",
+        alamat: "Gondrong, Cipondoh",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0157.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-025",
+        nama: "Arva Abiy Dallal Majid",
+        kelas: "XI TKJ 2",
+        divisi: "Technology",
+        nis: "1254487",
+        email: "abiy.arva@gmail.com",
+        alamat: "Cluster Plawad Indah Blok D No 16",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0163.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-026",
+        nama: "Nadine Nur Assyfa",
+        kelas: "XII AKL",
+        divisi: "Director",
+        nis: "1244278",
+        email: "nadinenurassyfa@gmail.com",
+        alamat: "Jl Kali Bawah, Cipondoh, Kota Tangerang",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0151.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-027",
+        nama: "Cinta Aulia Syifa",
+        kelas: "XI MPLB",
+        divisi: "HRD",
+        nis: "1254456",
+        email: "cintaaulia.syifaa@gmail.com",
+        alamat: "Jl. Royal 2",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0152.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-028",
+        nama: "Aditya Dwi Ramadhan",
+        kelas: "XII TKJ",
+        divisi: "Technology",
+        nis: "1244336/0099705570",
+        email: "klooit03@gmail.com",
+        alamat: "Jalan Tanjung 2H Cipondoh Makmur",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0161.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-029",
+        nama: "Apriyanti",
+        kelas: "X MPLB 1",
+        divisi: "Research",
+        nis: "10264610",
+        email: "antiiantiee@gmail.com",
+        alamat: "Jl. Kihajar Dewantoro, Blok A2",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0169.jpg",
+        status: "approved"
+      },
+      {
+        id: "PM04-030",
+        nama: "Shizuka Yessi Dahlena",
+        kelas: "XII DKV",
+        divisi: "Creative",
+        nis: "01204906574",
+        email: "shizoffcsolar@gmail.com",
+        alamat: "JL. Pembangunan 1 Poris Plawad Utara RT 03 RW 05",
+        motto: "",
+        hobi: "",
+        citacita: "",
+        foto: "./IMG-20261202-WA0156.jpg",
+        status: "approved"
+      }
+    ];
+
+    // Hapus penyimpanan versi lama lalu muat data terbaru
+    localStorage.removeItem("pm04_biodata_records");
+    localStorage.removeItem("pm04_biodata_records_v2");
+    localStorage.removeItem("pm04_biodata_records_wa_v1");
+    localStorage.removeItem("pm04_biodata_records_wa_v2");
+    localStorage.removeItem("pm04_biodata_records_wa_v3");
+    localStorage.removeItem("pm04_biodata_records_wa_v4");
+    localStorage.removeItem("pm04_biodata_records_wa_v5");
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!records) {
+      records = initialRecords;
+      saveRecords();
+    }
+
+    let isAdminLoggedIn = sessionStorage.getItem("pm04_admin") === "true";
+    let currentView = "public";
+    let selectedDivision = "Semua";
+    let currentAdminTab = "pending";
+    let uploadedPhotoBase64 = "";
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getInitials(name) {
+      return name
+        .trim()
+        .split(/\s+/)
+        .map(n => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+    }
+
+    function renderAvatar(item, sizeClass, detailMode = false) {
+      const initials = getInitials(item.nama);
+      const fallbackClass = detailMode
+        ? "w-20 h-20 rounded-full navy-primary text-white font-bold text-2xl flex items-center justify-center mx-auto mb-3"
+        : `${sizeClass} rounded-full navy-primary text-white font-bold text-xs flex items-center justify-center shrink-0`;
+
+      if (!item.foto) {
+        return `<div class="${fallbackClass}">${initials}</div>`;
+      }
+
+      const imgClass = detailMode
+        ? "w-28 h-36 rounded-xl object-cover mx-auto mb-3 border border-slate-200 shadow-xs"
+        : `${sizeClass} rounded-lg object-cover shrink-0 border border-slate-200`;
+
+      return `
+        <img
+          src="${item.foto}"
+          alt="${item.nama}"
+          class="${imgClass}"
+          onerror="this.outerHTML='<div class=\\'${fallbackClass}\\'>${initials}</div>'"
+        />
+      `;
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById("view-public").classList.toggle("hidden", view !== "public");
+      document.getElementById("view-admin").classList.toggle("hidden", view !== "admin");
+
+      const subtitle = document.getElementById("header-subtitle");
+      const actions = document.getElementById("header-actions");
+
+      if (view === "admin") {
+        subtitle.textContent = "Panel Admin";
+        actions.innerHTML = `
+          <button onclick="window.print()" class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak QR
+          </button>
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 bg-slate-100 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-200">
+            Keluar
+          </button>
+        `;
+        renderAdminDashboard();
+      } else {
+        subtitle.textContent = "Sistem Informasi Biodata";
+        actions.innerHTML = isAdminLoggedIn
+          ? `<button onclick="switchView('admin')" class="px-3 py-1.5 navy-primary text-white rounded-xl text-xs font-semibold flex items-center gap-1.5">
+               <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Panel Admin
+             </button>`
+          : `<button onclick="openModal('modal-login')" class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+               <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Login Admin
+             </button>`;
+        renderPublicView();
+      }
+      lucide.createIcons();
+    }
+
+    function renderPublicView() {
+      const approved = records.filter(r => r.status === "approved");
+      document.getElementById("verified-badge-count").textContent = `${approved.length} profil terverifikasi`;
+
+      const baseDivisions = ["Semua", "Director", "HRD", "Environment", "Marketing", "Pramu Kantor", "Public Relation", "Accounting", "Research", "Creative", "Secretary", "Technology", "Anggota"];
+      const dynamicDivisions = [...new Set(approved.map(r => r.divisi))];
+      const allDivisions = [...new Set([...baseDivisions, ...dynamicDivisions])];
+
+      const filterContainer = document.getElementById("division-filters");
+      filterContainer.innerHTML = allDivisions.map(div => {
+        const active = selectedDivision === div;
+        return `
+          <button onclick="setDivisionFilter('${div.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            active
+              ? "navy-primary text-white shadow-xs"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+          }">
+            ${div}
+          </button>
+        `;
+      }).join("");
+
+      renderPublicList();
+    }
+
+    function setDivisionFilter(div) {
+      selectedDivision = div;
+      renderPublicView();
+    }
+
+    function renderPublicList() {
+      const query = document.getElementById("public-search").value.toLowerCase();
+      const approved = records.filter(r => r.status === "approved");
+
+      const filtered = approved.filter(r => {
+        const matchDiv = selectedDivision === "Semua" || r.divisi.toLowerCase() === selectedDivision.toLowerCase();
+        const matchSearch = r.nama.toLowerCase().includes(query) || r.kelas.toLowerCase().includes(query) || r.divisi.toLowerCase().includes(query);
+        return matchDiv && matchSearch;
+      });
+
+      document.getElementById("showing-count-text").textContent = `Menampilkan ${filtered.length} profil`;
+      const container = document.getElementById("public-profiles-container");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200/80 rounded-2xl py-12 px-4 text-center">
+            <i data-lucide="search" class="w-8 h-8 text-slate-300 mx-auto mb-3"></i>
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Profil tidak ditemukan</h4>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto mb-4">Coba kata kunci lain, atau kirim biodatamu melalui tombol Tambah Data.</p>
+            <button onclick="openAddModal('pending')" class="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Data
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(item => `
+          <div onclick="openProfileDetail('${item.id}')" class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs hover:border-slate-300 transition cursor-pointer">
+            <div class="flex items-center gap-3.5 mb-3">
+              ${renderAvatar(item, "w-12 h-14", false)}
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">${item.nama}</h4>
+                <p class="text-xs text-slate-500">${item.kelas} · NIS: ${item.nis}</p>
+              </div>
+            </div>
+            <div class="mb-2.5">
+              <span class="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-700 rounded-md text-[11px] font-semibold">
+                ${item.divisi}
+              </span>
+            </div>
+            ${item.motto ? `<p class="text-xs italic text-slate-500 mb-3">"${item.motto}"</p>` : ""}
+            <div class="text-xs font-semibold text-slate-800 flex items-center gap-1">
+              Lihat profil <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+        `).join("");
+      }
+      lucide.createIcons();
+    }
+
+    function renderAdminDashboard() {
+      const total = records.length;
+      const approved = records.filter(r => r.status === "approved").length;
+      const pending = records.filter(r => r.status === "pending").length;
+      const rejected = records.filter(r => r.status === "rejected").length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-approved").textContent = approved;
+      document.getElementById("stat-pending").textContent = pending;
+      document.getElementById("stat-rejected").textContent = rejected;
+
+      document.getElementById("badge-pending").textContent = pending;
+      document.getElementById("badge-approved").textContent = approved;
+      document.getElementById("badge-rejected").textContent = rejected;
+      document.getElementById("badge-all").textContent = total;
+
+      ["pending", "approved", "rejected", "all"].forEach(tab => {
+        const btn = document.getElementById(`tab-${tab}`);
+        const badge = document.getElementById(`badge-${tab}`);
+        if (tab === currentAdminTab) {
+          btn.className = "admin-tab px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 navy-primary text-white";
+          badge.className = "px-1.5 py-0.2 rounded-full text-[10px] bg-white/20 text-white";
+        } else {
+          btn.className = "admin-tab px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100";
+          badge.className = "px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600";
+        }
+      });
+
+      renderAdminList();
+    }
+
+    function setAdminTab(tab) {
+      currentAdminTab = tab;
+      renderAdminDashboard();
+    }
+
+    function renderAdminList() {
+      const query = document.getElementById("admin-search").value.toLowerCase();
+      const filtered = records.filter(r => {
+        const matchTab = currentAdminTab === "all" || r.status === currentAdminTab;
+        const matchSearch =
+          r.nama.toLowerCase().includes(query) ||
+          r.kelas.toLowerCase().includes(query) ||
+          r.divisi.toLowerCase().includes(query) ||
+          r.id.toLowerCase().includes(query) ||
+          r.nis.toLowerCase().includes(query);
+        return matchTab && matchSearch;
+      });
+
+      const container = document.getElementById("admin-list-container");
+      if (filtered.length === 0) {
+        const emptyText = {
+          pending: "Tidak ada data yang menunggu",
+          approved: "Belum ada data yang disetujui",
+          rejected: "Tidak ada data yang ditolak",
+          all: "Belum ada data tersimpan"
+        };
+        container.innerHTML = `
+          <div class="py-10 text-center">
+            <p class="font-bold text-sm text-slate-800">${emptyText[currentAdminTab]}</p>
+            <p class="text-xs text-slate-400 mt-1">Kiriman baru dari visitor akan muncul di sini.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(item => `
+          <div class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              ${renderAvatar(item, "w-10 h-12", false)}
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-sm text-slate-900">${item.nama}</h4>
+                  <span class="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">${item.id}</span>
+                </div>
+                <p class="text-xs text-slate-500">${item.kelas} · ${item.divisi} · NIS: ${item.nis}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${item.email} · ${item.alamat}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              ${item.status !== "approved" ? `
+                <button onclick="updateStatus('${item.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold">
+                  Setujui
+                </button>
+              ` : `
+                <button onclick="openProfileDetail('${item.id}')" class="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR
+                </button>
+              `}
+              ${item.status !== "rejected" ? `
+                <button onclick="updateStatus('${item.id}', 'rejected')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold">
+                  Tolak
+                </button>
+              ` : ""}
+              <button onclick="deleteRecord('${item.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg" title="Hapus Permanen">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `).join("");
+      }
+      lucide.createIcons();
+    }
+
+    function updateStatus(id, newStatus) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        records[idx].status = newStatus;
+        saveRecords();
+        renderAdminDashboard();
+      }
+    }
+
+    function deleteRecord(id) {
+      if (confirm("Hapus data biodata ini secara permanen?")) {
+        records = records.filter(r => r.id !== id);
+        saveRecords();
+        renderAdminDashboard();
+      }
+    }
+
+    function openAddModal(mode) {
+      document.getElementById("form-biodata").reset();
+      uploadedPhotoBase64 = "";
+      document.getElementById("photo-preview").style.backgroundImage = "none";
+      document.getElementById("photo-preview").textContent = "F";
+      document.getElementById("form-status-mode").value = mode;
+      document.getElementById("modal-add-desc").textContent = mode === "approved"
+        ? "Mode Admin: Data yang ditambahkan akan langsung disetujui dan tampil di publik."
+        : "Isi biodatamu. Data akan diperiksa admin sebelum ditampilkan di halaman publik.";
+      openModal("modal-add");
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        alert("Ukuran foto maksimal 2 MB!");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedPhotoBase64 = e.target.result;
+        const preview = document.getElementById("photo-preview");
+        preview.textContent = "";
+        preview.style.backgroundImage = `url(${uploadedPhotoBase64})`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const mode = document.getElementById("form-status-mode").value;
+      const newRecord = {
+        id: "PM04-" + String(records.length + 1).padStart(3, "0"),
+        nama: document.getElementById("input-nama").value.trim(),
+        kelas: document.getElementById("input-kelas").value.trim(),
+        divisi: document.getElementById("input-divisi").value.trim(),
+        nis: document.getElementById("input-nis").value.trim(),
+        email: document.getElementById("input-email").value.trim(),
+        alamat: document.getElementById("input-alamat").value.trim(),
+        motto: document.getElementById("input-motto").value.trim(),
+        hobi: document.getElementById("input-hobi").value.trim(),
+        citacita: document.getElementById("input-citacita").value.trim(),
+        foto: uploadedPhotoBase64,
+        status: mode
+      };
+
+      records.unshift(newRecord);
+      saveRecords();
+      closeModal("modal-add");
+
+      if (mode === "pending") {
+        alert("Terima kasih! Biodata berhasil dikirim dan menunggu persetujuan admin.");
+        renderPublicView();
+      } else {
+        renderAdminDashboard();
+      }
+    }
+
+    function openProfileDetail(id) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+
+      const profileUrl = `${window.location.origin}${window.location.pathname}?id=${item.id}`;
+      const content = document.getElementById("profile-detail-content");
+
+      content.innerHTML = `
+        <div class="text-center mb-5">
+          ${renderAvatar(item, "", true)}
+          <h3 class="font-extrabold text-lg text-slate-900">${item.nama}</h3>
+          <p class="text-xs text-slate-500">${item.kelas} · <span class="font-semibold text-slate-700">${item.divisi}</span></p>
+          ${item.motto ? `<p class="text-xs italic text-slate-500 mt-2">"${item.motto}"</p>` : ""}
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 space-y-2.5 text-xs mb-5 border border-slate-200/80">
+          <div class="flex justify-between"><span class="text-slate-400">ID Anggota</span><span class="font-mono font-semibold">${item.id}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">NIS</span><span class="font-semibold">${item.nis}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Email</span><span class="font-semibold">${item.email}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Hobi</span><span class="font-semibold">${item.hobi || "-"}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Cita-cita</span><span class="font-semibold">${item.citacita || "-"}</span></div>
+          <div class="pt-1 border-t border-slate-200">
+            <span class="text-slate-400 block mb-0.5">Alamat</span>
+            <span class="font-semibold text-slate-700">${item.alamat}</span>
+          </div>
+        </div>
+
+        <div class="text-center border-t border-slate-100 pt-4">
+          <p class="text-[11px] font-semibold text-slate-500 mb-2">QR Code Profil Publik</p>
+          <div id="qrcode-box" class="inline-block p-3 bg-white border border-slate-200 rounded-xl shadow-xs"></div>
+          <p class="text-[10px] text-slate-400 mt-2">Pindai untuk membuka profil ${item.nama}</p>
+        </div>
+      `;
+
+      openModal("modal-profile");
+      setTimeout(() => {
+        new QRCode(document.getElementById("qrcode-box"), {
+          text: profileUrl,
+          width: 128,
+          height: 128,
+          colorDark: "#132240",
+          colorLight: "#ffffff"
+        });
+      }, 50);
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const pass = document.getElementById("admin-password").value;
+      if (pass === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem("pm04_admin", "true");
+        closeModal("modal-login");
+        switchView("admin");
+      } else {
+        alert("Kata sandi admin salah!");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem("pm04_admin");
+      switchView("public");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      switchView("public");
+      const params = new URLSearchParams(window.location.search);
+      const profileId = params.get("id");
+      if (profileId) {
+        openProfileDetail(profileId);
+      }
+    });
+  </script>
+</body>
+</html>
